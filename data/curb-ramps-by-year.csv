@@ -1,4 +1,5 @@
-fiscal_year,period,period_end,ramps_built_and_deemed_compliant,ramps_released_for_construction,source
-FY23,"May 1 to June 30, 2023",2023-06-30,104,,https://www.phila.gov/media/20250929114952/FY25_ADA-CURB-RAMP-REPORT-NARRATIVE.pdf
-FY24,July 2023 to June 2024,2024-06-30,845,1605,https://phila.gov/media/20240923155943/Ex-1_FY24-_Background-and-Summary.pdf
-FY25,July 2024 to June 2025,2025-06-30,1696,3332,https://www.phila.gov/media/20250929114952/FY25_ADA-CURB-RAMP-REPORT-NARRATIVE.pdf
+fiscal_year,period,period_end,ramps_built_and_deemed_compliant,ramps_released_for_construction,first_reported_built,source
+FY23,"May 1 to June 30, 2023",2023-06-30,104,,,https://www.phila.gov/media/20261209151006/FY26-law-ADA-curb-ramp-report-narrative-final-2026-09-24.pdf
+FY24,July 2023 to June 2024,2024-06-30,845,1605,,https://phila.gov/media/20240923155943/Ex-1_FY24-_Background-and-Summary.pdf
+FY25,July 2024 to June 2025,2025-06-30,1701,3332,1696,https://www.phila.gov/media/20261209151006/FY26-law-ADA-curb-ramp-report-narrative-final-2026-09-24.pdf
+FY26,July 2025 to June 2026,2026-06-30,1462,4408,,https://www.phila.gov/media/20261209151006/FY26-law-ADA-curb-ramp-report-narrative-final-2026-09-24.pdf

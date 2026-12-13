@@ -45,7 +45,7 @@
     CU.years.forEach(function (y) {
       tb.appendChild(el("tr", {}, [
         el("th", { scope: "row" }, [el("span", { className: "fy", text: y.fy }), " ", el("span", { className: "period", text: y.label[state.lang] })]),
-        el("td", { className: "n" }, [num(y.built), " ", src(y.source, "↗")])
+        el("td", { className: "n" }, [num(y.built), " ", src(y.source, "↗"), y.firstReported != null ? el("span", { className: "revised" }, [f(L.revised, { n: num(y.firstReported) }), " ", src(y.firstReportedSource, "↗")]) : null])
       ]));
     });
     tb.appendChild(el("tr", { className: "total" }, [el("th", { scope: "row", text: L.rcptTotal }), el("td", { className: "n", text: num(tot.built) })]));
@@ -72,7 +72,7 @@
         ? el("span", { className: "stamp stamp--ok", text: L.msMet })
         : el("span", { className: "status", text: m.status === "ahead" ? f(L.msAhead, { remaining: num(m.remaining) }) : L.msUnknown });
       var li = el("li", { className: "ms ms--" + m.status }, [el("span", { text: f(L.msLine, { n: m.n, count: num(m.count), due: date(m.due) }) }), " ", status]);
-      if (m.status === "met") li.appendChild(el("span", { className: "status", text: " " + f(L.msMetDetail, { built: num(tot.built), asOf: date(tot.asOf) }) }));
+      if (m.status === "met") li.appendChild(el("span", { className: "status", text: " " + f(L.msMetDetail, { built: num(m.metTotal), asOf: date(m.metBy) }) }));
       ms.appendChild(li);
     });
     r.appendChild(ms);
@@ -81,7 +81,7 @@
       r.appendChild(el("p", { className: "receipt__note", text: f(L.pace, { count: num(p.count), due: date(p.due), per: num(p.perYearNeeded), last: num(p.lastYearBuilt), fy: p.lastYear }) + " " + (p.onPace ? L.paceOn : L.paceOff) }));
     }
     r.appendChild(el("p", { className: "receipt__note", text: f(L.avg, { avg: num(C.settlementPace(CU)) }) }));
-    r.appendChild(el("p", { className: "srcline" }, [L.sources + ": ", src(CU.milestoneSource, L.sSettle4), " · ", src(CU.goalSource, L.sFY24), " · ", src(CU.reportedCumulativeSource, L.sFY25)]));
+    r.appendChild(el("p", { className: "srcline" }, [L.sources + ": ", src(CU.milestoneSource, L.sSettle4), " · ", src(CU.goalSource, L.sFY24), " · ", src(CU.reportedCumulativeSource, L.sFY26)]));
 
     renderReleased();
     renderHow();
@@ -113,20 +113,22 @@
     box.appendChild(fig);
     // Widths set through CSSOM (allowed by the CSP), not inline style attributes.
     box.querySelectorAll(".bars__bar").forEach(function (b) { b.style.width = b.dataset.w + "%"; });
-    box.appendChild(el("p", { className: "srcline" }, [t().sources + ": ", src(D.SRC.fy24Summary, t().sFY24), " · ", src(D.SRC.fy25, t().sFY25)]));
+    box.appendChild(el("p", { className: "srcline" }, [t().sources + ": ", src(D.SRC.fy24Summary, t().sFY24), " · ", src(D.SRC.fy25, t().sFY25), " · ", src(D.SRC.fy26, t().sFY26)]));
   }
 
   function renderHow() {
     var L = t(), box = $("#howList"), total = 0;
     box.textContent = "";
-    D.CURB.fy25How.forEach(function (h) { total += h.count; });
+    var H = D.CURB.latestHow;
+    $("#howTitle").textContent = f(L.howTitle, { fy: H.fy });
+    H.items.forEach(function (h) { total += h.count; });
     var dl = el("dl", { className: "how" });
-    D.CURB.fy25How.forEach(function (h) {
+    H.items.forEach(function (h) {
       dl.appendChild(el("dt", { text: h.label[state.lang] }));
       dl.appendChild(el("dd", {}, [el("span", { className: "big", text: num(h.count) }), " ", el("span", { className: "pct", text: "(" + Math.round(100 * h.count / total) + "%)" })]));
     });
     box.appendChild(dl);
-    box.appendChild(el("p", { className: "srcline" }, [L.srcLabel + ": ", src(D.SRC.fy25, L.sFY25)]));
+    box.appendChild(el("p", { className: "srcline" }, [L.srcLabel + ": ", src(H.source, L.sFY26)]));
   }
 
   function renderRequest() {
@@ -153,6 +155,7 @@
         txt, " ", src(r.source)
       ]));
     });
+    if (D.CURB.reportNote) ul.appendChild(el("li", { className: "note" }, [D.CURB.reportNote[state.lang] + " ", src(D.CURB.reportNoteSource)]));
     $("#underlying").textContent = "";
     $("#underlying").appendChild(document.createTextNode(D.CURB.underlyingData[state.lang] + " "));
     $("#underlying").appendChild(src(D.CURB.underlyingSource));
