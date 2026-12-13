@@ -1,0 +1,42 @@
+name: Weekly receipts check
+
+# Every Monday, checks the City's curb ramp settlement page, SEPTA's Station Accessibility Program
+# pages and the regional capital plan for new reports, new project pages or changed project lines.
+# Saves what it found in receipts/ (the git history is the receipt) and opens an issue for a person
+# to review. It never changes the numbers on the site.
+
+on:
+  schedule:
+    - cron: "17 13 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Check watched sources
+        run: node scripts/check-sources.js
+      - name: Save snapshots
+        run: |
+          if [ -n "$(git status --porcelain receipts)" ]; then
+            git config user.name "ramp-receipts-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add receipts
+            git commit -m "Receipts check: $(date -u +%Y-%m-%d)"
+            git push
+          fi
+      - name: Open an issue if a source changed
+        if: hashFiles('receipts/changes.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "A watched source changed ($(date -u +%Y-%m-%d))" --body-file receipts/changes.md
