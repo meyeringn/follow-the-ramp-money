@@ -1,0 +1,8 @@
+{
+  "note": "Pages the weekly receipts check watches. Each change opens an issue so a person can update js/data.js. Never update numbers automatically.",
+  "sources": [
+    { "id": "city-settlement-documents", "label": "City of Philadelphia: curb ramp settlement documents", "url": "https://www.phila.gov/documents/settlement-agreement-of-class-action-lawsuit/", "extract": "pdfLinks" },
+    { "id": "septa-station-program", "label": "SEPTA: Station Accessibility Program pages", "url": "https://www.septa.org/initiatives/station-accessibility-program/", "extract": "linksUnder", "prefix": "https://www.septa.org/initiatives/station-accessibility-program/" },
+    { "id": "dvrpc-tip-77183", "label": "DVRPC: SEPTA Transit and Regional Rail Station Program (TIP 77183)", "url": "https://dvrpc.org/tip/pa/map/77183", "extract": "projectLines" }
+  ]
+}
