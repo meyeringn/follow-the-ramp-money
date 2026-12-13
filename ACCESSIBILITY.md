@@ -25,6 +25,7 @@ Automated tools catch only some barriers. Disabled people still need to test, an
 |---|---|---|
 | Not yet tested with a full screen reader session (NVDA, JAWS, VoiceOver, TalkBack) | Blind and low-vision users | Recruit testers in early 2027 |
 | Wide tables scroll sideways on small phones | People using zoom or small screens | The tables are keyboard-focusable; a stacked layout is planned |
+| The ramp map's dots aren't individually reachable by keyboard or screen reader | Blind, low-vision and keyboard users | The map has a text summary, a district table and a CSV of every intersection |
 | The downloadable CSV files are in English only | Spanish speakers | Column names are documented in the README |
 | Official agency pages we link to may not be accessible | Everyone | We report barriers we find to those agencies |
 

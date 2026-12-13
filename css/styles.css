@@ -3,7 +3,9 @@
    Legal pairings (checked with a calculator):
    on desk #141a24: white 17.5, light #c9d1dc 11.3, gold #e0a800 8.1, link blue #8ec5ff 9.6, mint #7fd6a4 10.0, coral #ff9b8a 8.6
    on receipt #fffdf6: ink 17.3, muted 7.7, red 7.6, green 6.0, blue 6.9, orange 6.5
-   ink on gold 8.2. Green slab vs concrete 4.0; slab outline #8a8270 vs receipt 3.8. */
+   ink on gold 8.2. Green slab vs concrete 4.0; slab outline #8a8270 vs receipt 3.8.
+   District map: ink outlines and labels on paper 17.3; ink on the five fills 14.7, 12.2, 9.1, 6.0, 3.4
+   (labels always sit on paper tags, and every fill is also given as a number). */
 :root {
   --desk: #141a24;
   --light: #c9d1dc;
@@ -192,7 +194,39 @@ main:focus { outline: none; }
 .foot .wrap { padding-top: 32px; padding-bottom: 40px; font-size: 1rem; color: var(--light); }
 .foot a { color: #fff; }
 
+
+/* Where the ramps went: a street map pinned to the desk, beside its tally */
+.atlas { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .6fr); gap: 28px; align-items: start; margin-bottom: 28px; }
+.atlas__sheet { margin: 0; color: var(--ink); background-color: var(--receipt); background-image: linear-gradient(rgba(23,25,29,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(23,25,29,.05) 1px, transparent 1px); background-size: 24px 24px; padding: 16px; border-radius: 4px; box-shadow: 0 18px 30px -12px rgba(0,0,0,.6); position: relative; }
+.atlas__sheet::before { content: ""; position: absolute; top: -10px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--red); box-shadow: 0 3px 4px rgba(0,0,0,.45), inset -3px -3px 0 rgba(0,0,0,.2); }
+.atlas__svg { display: block; width: 100%; height: auto; }
+.dist { stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.dist--0 { fill: #f4ead0; } .dist--1 { fill: #ebd59a; } .dist--2 { fill: #dcb65c; } .dist--3 { fill: #c08f2c; } .dist--4 { fill: #8f6417; }
+.dot { fill: var(--ink); fill-opacity: .85; stroke: var(--receipt); stroke-width: .6; stroke-opacity: .8; }
+.tag { fill: var(--receipt); stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.tag__text { font-family: var(--mono); font-weight: 700; font-size: 20px; text-anchor: middle; fill: var(--ink); }
+.tag__text--big { font-size: 28px; }
+@media (prefers-reduced-motion: no-preference) {
+  .dist { transition: fill .35s ease; }
+}
+.atlas__key { font-size: .95rem; padding-top: 12px; }
+.atlas__keyhead { font-family: var(--mono); font-weight: 700; display: block; }
+.atlas__scale { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0; margin: 6px 0 8px; font-family: var(--mono); }
+.atlas__scale li { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { display: inline-block; width: 22px; height: 16px; border: 1.5px solid var(--ink); }
+.swatch.dist--0 { background: #f4ead0; } .swatch.dist--1 { background: #ebd59a; } .swatch.dist--2 { background: #dcb65c; } .swatch.dist--3 { background: #c08f2c; } .swatch.dist--4 { background: #8f6417; }
+.atlas__dotkey { color: var(--muted); display: block; }
+.atlas__tally { margin-bottom: 0; }
+.atlas__tally .receipt__sum { margin-top: 12px; }
+.compare--num tbody th { white-space: nowrap; }
+.compare--num td.n { text-align: right; font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+.compare--num thead th:not(:first-child) { text-align: right; }
+.compare--num tr.total th, .compare--num tr.total td { border-top: 4px double var(--ink); font-weight: 700; }
+.downloads { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 4px 0 8px; }
+.downloads a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+
 @media (max-width: 860px) {
+  .atlas { grid-template-columns: 1fr; }
   .hero { grid-template-columns: 1fr; gap: 32px; }
   .printer { max-width: 440px; }
 }

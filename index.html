@@ -42,6 +42,7 @@
       <p class="lede" data-i18n="lede">Philadelphia and SEPTA have made public promises about curb ramps and accessible subway stations. This tracker keeps the receipts: what was promised, when, what it was supposed to cost, and what actually got done.</p>
       <nav aria-label="On this page" class="jump">
         <a href="#curb" data-i18n="navCurb">Curb ramps</a>
+        <a href="#map" data-i18n="navMap">Where they went</a>
         <a href="#stations" data-i18n="navStations">SEPTA stations</a>
         <a href="#claims" data-i18n="navClaims">Big promises</a>
         <a href="#act" data-i18n="navAct">What you can do</a>
@@ -85,6 +86,50 @@
         <h3 data-i18n="paperTitle">The paper trail</h3>
         <ul class="reports" id="reports"></ul>
         <p class="help" id="underlying"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="map" class="band band--map" aria-labelledby="mapTitle">
+    <div class="wrap">
+      <h2 id="mapTitle" data-i18n="mapTitle">Where the ramps went</h2>
+      <p class="sub" data-i18n="mapSub">The City lists every corner where it built or upgraded a ramp. We put each one on a map of the 10 City Council districts.</p>
+      <div class="filters" role="group" aria-labelledby="yearLabel">
+        <span id="yearLabel" class="filters__label" data-i18n="mapYearLabel">Year:</span>
+        <button type="button" class="chip chip--yr" data-fy="FY24" aria-pressed="false">FY24</button>
+        <button type="button" class="chip chip--yr" data-fy="FY25" aria-pressed="false">FY25</button>
+        <button type="button" class="chip chip--yr" data-fy="FY26" aria-pressed="true">FY26</button>
+        <button type="button" class="chip chip--yr" data-fy="all" aria-pressed="false" data-i18n="yAll">All three years</button>
+      </div>
+      <div id="mapMsg" class="visually-hidden" role="status"></div>
+      <div class="atlas">
+        <figure class="atlas__sheet">
+          <div id="rampMap" class="atlas__map"></div>
+          <figcaption class="atlas__key" id="mapKey"></figcaption>
+        </figure>
+        <div class="receipt atlas__tally">
+          <p class="receipt__head" id="tallyHead"></p>
+          <p class="receipt__sum" id="mapSummary"></p>
+          <p class="receipt__note" id="mapNotes"></p>
+          <p class="help" data-i18n="mapFair">Districts differ in size and in how many corners still need ramps, so a count alone doesn't show whether a district got its share.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 id="distTitle" data-i18n="distTitle">Ramps by City Council district</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="distTitle">
+          <table class="compare compare--num" id="distTable">
+            <caption class="visually-hidden" data-i18n="distCaption">Ramps built or upgraded in each City Council district, by fiscal year, from the City's lists</caption>
+            <thead><tr>
+              <th scope="col" data-i18n="dCol">District</th>
+              <th scope="col">FY24</th><th scope="col">FY25</th><th scope="col">FY26</th>
+              <th scope="col" data-i18n="dTotal">All three years</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="help" id="distNote"></p>
+        <p class="downloads"><a href="data/curb-ramp-locations.csv" download data-i18n="dlPoints">Download every intersection (CSV)</a> <a href="data/curb-ramps-by-council-district.csv" download data-i18n="dlDistricts">Download district totals (CSV)</a></p>
+        <p class="srcline" id="mapMethod"></p>
       </div>
     </div>
   </section>
@@ -153,6 +198,7 @@
   </div>
 </footer>
 <script src="js/data.js"></script>
+<script src="js/map-data.js"></script>
 <script src="js/core.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/app.js"></script>

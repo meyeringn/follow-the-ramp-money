@@ -1,9 +1,9 @@
 /* Follow the Ramp Money — DOM wiring only. */
 (function () {
   "use strict";
-  var D = window.FRM_DATA, C = window.FRM_CORE, I = window.FRM_I18N;
+  var D = window.FRM_DATA, C = window.FRM_CORE, I = window.FRM_I18N, M = window.FRM_MAP;
   var $ = function (s) { return document.querySelector(s); };
-  var state = { lang: "en", filter: "all" };
+  var state = { lang: "en", filter: "all", fy: "FY26" };
   var SVGNS = "http://www.w3.org/2000/svg";
 
   function t() { return I.T[state.lang]; }
@@ -315,6 +315,80 @@
     stamps.forEach(function (s) { s.classList.add("ready"); inker.observe(s); });
   }
 
+
+  /* ---------- Where the ramps went: Council district map ---------- */
+  function period(fy) { return fy === "all" ? t().periodAll : fy; }
+  function shadeSteps(max) {
+    // Five even steps from 0 to the busiest district in the chosen period.
+    var top = Math.max(5, Math.ceil(max / 5) * 5), step = top / 5, out = [];
+    for (var i = 0; i < 5; i++) out.push({ a: i === 0 ? 0 : Math.round(i * step) + 1, b: Math.round((i + 1) * step) });
+    return out;
+  }
+  function renderMap() {
+    if (!M) return;
+    var L = t(), fy = state.fy, rows = C.mapDistricts(M, fy), S = C.mapSummary(M, fy);
+    var max = 0; rows.forEach(function (r) { max = Math.max(max, r.total); });
+    var steps = shadeSteps(max);
+    function level(n) { for (var i = 0; i < steps.length; i++) if (n <= steps[i].b) return i; return steps.length - 1; }
+    var byD = {}; rows.forEach(function (r) { byD[r.d] = r; });
+
+    var box = $("#rampMap"); box.textContent = "";
+    var label = f(L.mapAria, { period: period(fy), list: rows.map(function (r) { return f(L.mapAriaRow, { d: r.d, n: num(r.total) }); }).join(" ") });
+    var root = svg("svg", { viewBox: "0 0 " + M.width + " " + M.height, role: "img", "aria-label": label, class: "atlas__svg" });
+    var gD = svg("g", { class: "atlas__districts" });
+    M.districts.forEach(function (d) { gD.appendChild(svg("path", { d: d.path, class: "dist dist--" + level(byD[d.d].total) })); });
+    root.appendChild(gD);
+    var gP = svg("g", { class: "atlas__dots", "aria-hidden": "true" });
+    C.mapPoints(M, fy).forEach(function (p) {
+      if (!p[3]) return;
+      gP.appendChild(svg("circle", { cx: p[4], cy: p[5], r: (fy === "all" ? 1.2 + Math.sqrt(p[2]) * 1.1 : 1.6 + Math.sqrt(p[2]) * 1.5).toFixed(1), class: "dot" }));
+    });
+    root.appendChild(gP);
+    var narrow = window.matchMedia && window.matchMedia("(max-width: 560px)").matches;
+    var gL = svg("g", { class: "atlas__labels", "aria-hidden": "true" });
+    M.districts.forEach(function (d) {
+      // On a phone the tags show only the district number; the counts are in the tally and table.
+      var txt = narrow ? String(d.d) : d.d + " \u00b7 " + num(byD[d.d].total), cw = narrow ? 17 : 12, h = narrow ? 40 : 30;
+      var w = (narrow ? 22 : 18) + txt.length * cw;
+      gL.appendChild(svg("rect", { x: d.lx - w / 2, y: d.ly - h / 2 - 2, width: w, height: h, rx: 6, class: "tag" }));
+      var tx = svg("text", { x: d.lx, y: d.ly + (narrow ? 8 : 5), class: "tag__text" + (narrow ? " tag__text--big" : "") }); tx.textContent = txt; gL.appendChild(tx);
+    });
+    root.appendChild(gL);
+    box.appendChild(root);
+
+    var key = $("#mapKey"); key.textContent = "";
+    key.appendChild(el("span", { className: "atlas__keyhead", text: L.keyShade }));
+    var ul = el("ul", { className: "atlas__scale" });
+    steps.forEach(function (st, i) { ul.appendChild(el("li", {}, [el("span", { className: "swatch dist--" + i, "aria-hidden": "true" }), f(L.keyRange, { a: num(st.a), b: num(st.b) })])); });
+    key.appendChild(ul);
+    key.appendChild(el("span", { className: "atlas__dotkey", text: L.keyDot }));
+
+    $("#tallyHead").textContent = f(L.tallyHead, { period: period(fy) });
+    $("#mapSummary").textContent = f(L.mapSummary, { placed: num(S.placed), spots: num(S.spots), most: S.most.d, mostN: num(S.most.total), least: S.least.d, leastN: num(S.least.total) });
+    var notes = [f(L.mapBorder, { n: num(S.border) })];
+    if (S.unplaced) notes.push(f(L.mapUnplaced, { n: num(S.unplaced), listed: num(S.listedIds) }));
+    if (S.statedTotal !== S.listedIds) notes.push(f(L.mapStated, { stated: num(S.statedTotal), listed: num(S.listedIds) }));
+    $("#mapNotes").textContent = notes.join(" ");
+
+    var tb = $("#distTable tbody"); tb.textContent = "";
+    var cols = M.years.map(function (y) { return C.mapDistricts(M, y.fy); }).concat([C.mapDistricts(M, "all")]);
+    M.districts.forEach(function (d, i) {
+      tb.appendChild(el("tr", {}, [el("th", { scope: "row", text: L.dCol + " " + d.d })].concat(cols.map(function (c) { return el("td", { className: "n", text: num(c[i].total) }); }))));
+    });
+    var city = M.years.map(function (y) { return C.mapSummary(M, y.fy).placed; }).concat([C.mapSummary(M, "all").placed]);
+    tb.appendChild(el("tr", { className: "total" }, [el("th", { scope: "row", text: L.dTotalRow })].concat(city.map(function (n) { return el("td", { className: "n", text: num(n) }); }))));
+    $("#distNote").textContent = L.distNote;
+
+    var meth = $("#mapMethod"); meth.textContent = "";
+    var links = { l24: [M.years[0].source, "FY24"], l25: [M.years[1].source, "FY25"], l26: [M.years[2].source, "FY26"], streets: [M.sources.centerlines, L.lStreets], districts: [M.sources.districts, L.lDistricts] };
+    L.mapMethod.split(/(\{[a-z0-9]+\})/).forEach(function (part) {
+      var k = part.replace(/[{}]/g, "");
+      if (links[k]) meth.appendChild(el("a", { href: links[k][0], text: links[k][1] }));
+      else if (k === "built" && part !== k) meth.appendChild(document.createTextNode(date(M.built)));
+      else meth.appendChild(document.createTextNode(part));
+    });
+  }
+
   /* ---------- Language and filters ---------- */
   function applyLang() {
     var L = t();
@@ -324,7 +398,7 @@
     $("#langBtn").textContent = L.langBtn;
     $("#langBtn").setAttribute("lang", L.langBtnLang);
     $("#verified").textContent = date(D.VERIFIED);
-    renderHero(); renderCurb(); renderStations(); renderPipeline(); renderClaims(); renderAct(); ink();
+    renderHero(); renderCurb(); renderMap(); renderStations(); renderPipeline(); renderClaims(); renderAct(); ink();
   }
 
   function init() {
@@ -337,15 +411,27 @@
       applyLang();
       say("#filterMsg", t().announceLang);
     });
-    document.querySelectorAll(".chip").forEach(function (b) {
+    document.querySelectorAll(".chip[data-filter]").forEach(function (b) {
       b.addEventListener("click", function () {
         state.filter = b.dataset.filter;
-        document.querySelectorAll(".chip").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        document.querySelectorAll(".chip[data-filter]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
         var n = renderStations();
         ink();
         say("#filterMsg", f(t().filterMsg, { n: n }));
       });
     });
+    document.querySelectorAll(".chip--yr").forEach(function (b) {
+      b.addEventListener("click", function () {
+        state.fy = b.dataset.fy;
+        document.querySelectorAll(".chip--yr").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        renderMap();
+        say("#mapMsg", f(t().mapAnnounce, { period: period(state.fy) }));
+      });
+    });
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(max-width: 560px)");
+      if (mq.addEventListener) mq.addEventListener("change", renderMap);
+    }
     applyLang();
   }
   init();

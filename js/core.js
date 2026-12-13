@@ -189,12 +189,75 @@
     return { added: (after || []).filter(function (x) { return !b[x]; }), removed: (before || []).filter(function (x) { return !a[x]; }) };
   }
 
+  /* ---- Ramp map (js/map-data.js) ---- */
+  // fy is "FY24", "FY25", "FY26" or "all". A point on a district line counts in each district it touches.
+  function mapPoints(MAP, fy) { return MAP.points.filter(function (p) { return fy === "all" || p[0] === fy; }); }
+  function mapDistricts(MAP, fy) {
+    var by = {};
+    MAP.districts.forEach(function (d) { by[d.d] = { d: d.d, inside: 0, border: 0, total: 0, spots: 0 }; });
+    mapPoints(MAP, fy).forEach(function (p) {
+      if (!p[3]) return;
+      p[3].forEach(function (d) {
+        var r = by[d];
+        if (p[3].length > 1) r.border += p[2]; else r.inside += p[2];
+        r.total += p[2]; r.spots += 1;
+      });
+    });
+    return MAP.districts.map(function (d) { return by[d.d]; });
+  }
+  function mapSummary(MAP, fy) {
+    var s = { listedIds: 0, statedTotal: 0, placed: 0, unplaced: 0, border: 0, spots: 0 };
+    MAP.years.forEach(function (y) { if (fy === "all" || y.fy === fy) { s.listedIds += y.listedIds; s.statedTotal += y.statedTotal; } });
+    mapPoints(MAP, fy).forEach(function (p) {
+      if (!p[3]) { s.unplaced += p[2]; return; }
+      s.placed += p[2]; s.spots += 1;
+      if (p[3].length > 1) s.border += p[2];
+    });
+    var tops = mapDistricts(MAP, fy).slice().sort(function (a, b) { return b.total - a.total || a.d - b.d; });
+    s.most = tops[0]; s.least = tops[tops.length - 1];
+    return s;
+  }
+  function validateMap(MAP) {
+    var errs = [], ds = {};
+    MAP.districts.forEach(function (d) { ds[d.d] = true; if (!/^M[\d. LMZ-]+$/.test(d.path)) errs.push("district " + d.d + " path"); });
+    if (MAP.districts.length !== 10) errs.push("expected 10 Council districts");
+    ["centerlines", "districts"].forEach(function (k) { if (!/^https:\/\//.test((MAP.sources || {})[k] || "")) errs.push("missing source: " + k); });
+    MAP.years.forEach(function (y) {
+      if (!/^https:\/\/www\.phila\.gov\//.test(y.source)) errs.push(y.fy + " source");
+      var sum = 0;
+      mapPoints(MAP, y.fy).forEach(function (p) { sum += p[2]; });
+      if (sum !== y.listedIds) errs.push(y.fy + " points add to " + sum + ", not " + y.listedIds);
+    });
+    MAP.points.forEach(function (p, i) {
+      if (!p[3]) { if (p[4] !== null) errs.push("point " + i + " has a spot but no district"); return; }
+      p[3].forEach(function (d) { if (!ds[d]) errs.push("point " + i + " district " + d); });
+      if (!(p[4] >= 0 && p[4] <= MAP.width && p[5] >= 0 && p[5] <= MAP.height)) errs.push("point " + i + " off the map");
+    });
+    return errs;
+  }
+  function rampLocationsCsv(MAP) {
+    var src = {};
+    MAP.years.forEach(function (y) { src[y.fy] = y.source; });
+    var rows = [["fiscal_year", "intersection_as_listed", "ramp_ids_listed", "council_districts", "longitude", "latitude", "source"]];
+    MAP.points.forEach(function (p) { rows.push([p[0], p[1], p[2], p[3] ? p[3].join(" ") : "", p[6], p[7], src[p[0]]]); });
+    return toCsv(rows);
+  }
+  function rampsByDistrictCsv(MAP) {
+    var rows = [["council_district", "fiscal_year", "ramps_inside", "ramps_on_district_line", "ramps_total", "intersections"]];
+    MAP.years.map(function (y) { return y.fy; }).concat(["all"]).forEach(function (fy) {
+      mapDistricts(MAP, fy).forEach(function (r) { rows.push([r.d, fy === "all" ? "FY24-FY26" : fy, r.inside, r.border, r.total, r.spots]); });
+    });
+    return toCsv(rows);
+  }
+
   var CORE = {
     parseDate: parseDate, daysBetween: daysBetween, monthsBetween: monthsBetween,
     curbTotals: curbTotals, cumulative: cumulative, milestones: milestones, nextMilestonePace: nextMilestonePace, settlementPace: settlementPace,
     stationStatus: stationStatus, validate: validate,
     csvCell: csvCell, curbCsv: curbCsv, stationsCsv: stationsCsv, pipelineCsv: pipelineCsv,
-    pdfLinks: pdfLinks, projectLines: projectLines, linksUnder: linksUnder, diff: diff
+    pdfLinks: pdfLinks, projectLines: projectLines, linksUnder: linksUnder, diff: diff,
+    mapPoints: mapPoints, mapDistricts: mapDistricts, mapSummary: mapSummary, validateMap: validateMap,
+    rampLocationsCsv: rampLocationsCsv, rampsByDistrictCsv: rampsByDistrictCsv
   };
   root.FRM_CORE = CORE;
   if (typeof module !== "undefined" && module.exports) module.exports = CORE;
