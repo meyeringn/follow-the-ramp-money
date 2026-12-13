@@ -4,6 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const DATA = require("../js/data.js");
 const C = require("../js/core.js");
+const MAP = require("../js/map-data.js");
 
 test("data passes every rule (sources, both languages, totals add up)", () => {
   assert.deepEqual(C.validate(DATA), []);
@@ -59,6 +60,8 @@ test("published CSV files match js/data.js", () => {
   assert.equal(fs.readFileSync(path.join(dir, "curb-ramps-by-year.csv"), "utf8"), C.curbCsv(DATA));
   assert.equal(fs.readFileSync(path.join(dir, "septa-station-promises.csv"), "utf8"), C.stationsCsv(DATA));
   assert.equal(fs.readFileSync(path.join(dir, "septa-station-pipeline.csv"), "utf8"), C.pipelineCsv(DATA));
+  assert.equal(fs.readFileSync(path.join(dir, "curb-ramp-locations.csv"), "utf8"), C.rampLocationsCsv(MAP));
+  assert.equal(fs.readFileSync(path.join(dir, "curb-ramps-by-council-district.csv"), "utf8"), C.rampsByDistrictCsv(MAP));
 });
 
 test("CSV cells are quoted when needed", () => {
@@ -74,4 +77,34 @@ test("watcher: finds report PDFs, project pages and project lines", () => {
   const tip = "<ul><li>Erie Station on the Broad Street Line - $38M (Prior Years &ndash; FY 2027)</li><li>Bicycle program - $3M</li></ul>";
   assert.deepEqual(C.projectLines(tip), ["Erie Station on the Broad Street Line - $38M (Prior Years - FY 2027)"]);
   assert.deepEqual(C.diff(["a", "b"], ["b", "c"]), { added: ["c"], removed: ["a"] });
+});
+
+test("ramp map: sourced, 10 districts, every listed ramp ID accounted for", () => {
+  assert.deepEqual(C.validateMap(MAP), []);
+  assert.deepEqual(MAP.years.map(y => y.fy), ["FY24", "FY25", "FY26"]);
+  for (const y of MAP.years) {
+    const s = C.mapSummary(MAP, y.fy);
+    assert.equal(s.placed + s.unplaced, y.listedIds);
+    assert.ok(s.placed / y.listedIds > 0.97, y.fy + " places at least 97% of listed ramps");
+  }
+});
+
+test("ramp map: district counts include border ramps in each district they touch", () => {
+  const fixture = {
+    years: [{ fy: "FY26", listedIds: 6, statedTotal: 6 }],
+    districts: [{ d: 1 }, { d: 2 }],
+    points: [["FY26", "A & B", 2, [1], 0, 0], ["FY26", "C & D", 3, [1, 2], 0, 0], ["FY26", "E & F", 1, null, null, null]]
+  };
+  assert.deepEqual(C.mapDistricts(fixture, "FY26"), [
+    { d: 1, inside: 2, border: 3, total: 5, spots: 2 },
+    { d: 2, inside: 0, border: 3, total: 3, spots: 1 }
+  ]);
+  const s = C.mapSummary(fixture, "FY26");
+  assert.equal(s.placed, 5); assert.equal(s.unplaced, 1); assert.equal(s.border, 3);
+  assert.equal(s.most.d, 1); assert.equal(s.least.d, 2);
+});
+
+test("ramp map: placed points stay close to the City's yearly built totals", () => {
+  const built = Object.fromEntries(DATA.CURB.years.map(y => [y.fy, y.built]));
+  for (const y of MAP.years) assert.ok(Math.abs(y.listedIds - built[y.fy]) / built[y.fy] < 0.05, y.fy);
 });

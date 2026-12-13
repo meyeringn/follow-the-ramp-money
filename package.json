@@ -1,6 +1,6 @@
 {
   "name": "follow-the-ramp-money",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Follow the Ramp Money: what Philadelphia and SEPTA promised for curb ramps and accessible stations, when, at what cost, and what got delivered.",
   "private": true,
   "scripts": {

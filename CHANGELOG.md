@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 (December 2026)
+
+- New: Where the ramps went. Every intersection in the City's FY24, FY25 and FY26 lists of ramps built, on a hand-drawn map of the 10 City Council districts, with a year switch, a district table and two new CSVs.
+- The map pipeline (`scripts/map/build_ramp_map.py`) matches each intersection to the City's street centerlines and 2024 Council district boundaries, and reports what it couldn't place.
+
 ## 1.1.0 (December 2026)
 
 - Added the City's FY26 curb ramp report (posted December 9, 2026): 1,462 ramps built, 4,408 released for construction, 4,112 in total (41.1%). Milestone 2 (4,000) is shown as met early.
