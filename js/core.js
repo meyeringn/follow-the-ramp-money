@@ -27,14 +27,20 @@
     return { built: built, asOf: asOf, pct: Math.round((built / CURB.goal) * 1000) / 10, matchesReport: built === CURB.reportedCumulative };
   }
 
+  /* Running totals at the end of each reported year. */
+  function cumulative(CURB) {
+    var sum = 0;
+    return CURB.years.map(function (y) { sum += y.built; return { fy: y.fy, end: y.end, total: sum }; });
+  }
+
+  /* A milestone is met when a year-end total first reaches it; early if that year ended before the due date. */
   function milestones(CURB) {
-    var t = curbTotals(CURB);
+    var cum = cumulative(CURB), t = curbTotals(CURB);
     return CURB.milestones.map(function (m) {
-      var status;
-      if (t.built >= m.count && daysBetween(t.asOf, m.due) >= 0) status = "met";
-      else if (daysBetween(t.asOf, m.due) < 0 && t.built < m.count) status = "unknown";
-      else status = "ahead";
-      return { n: m.n, count: m.count, due: m.due, status: status, remaining: Math.max(0, m.count - t.built) };
+      var hit = null;
+      for (var i = 0; i < cum.length; i++) if (cum[i].total >= m.count) { hit = cum[i]; break; }
+      var status = hit ? (daysBetween(hit.end, m.due) >= 0 ? "met" : "metLate") : (daysBetween(t.asOf, m.due) < 0 ? "unknown" : "ahead");
+      return { n: m.n, count: m.count, due: m.due, status: status, remaining: Math.max(0, m.count - t.built), metBy: hit ? hit.end : null, metTotal: hit ? hit.total : null };
     });
   }
 
@@ -91,10 +97,14 @@
     var C = DATA.CURB;
     if (!curbTotals(C).matchesReport) e.push("curb: yearly totals don't add up to the reported cumulative " + C.reportedCumulative);
     C.years.forEach(function (y) { https(y.source, "curb " + y.fy); bi(y.label, "curb " + y.fy + " label"); if (!parseDate(y.end)) e.push("curb " + y.fy + ": bad end date"); });
-    var sumHow = C.fy25How.reduce(function (a, b) { return a + b.count; }, 0);
-    var fy25 = C.years.filter(function (y) { return y.fy === "FY25"; })[0];
-    if (fy25 && sumHow !== fy25.built) e.push("curb: FY25 delivery methods (" + sumHow + ") don't add up to " + fy25.built);
-    C.fy25How.forEach(function (h) { bi(h.label, "curb how " + h.key); });
+    var H = C.latestHow, sumHow = H.items.reduce(function (a, b) { return a + b.count; }, 0);
+    var hy = C.years.filter(function (y) { return y.fy === H.fy; })[0];
+    if (!hy) e.push("curb: latestHow year " + H.fy + " is not in years");
+    else if (sumHow !== hy.built) e.push("curb: " + H.fy + " delivery methods (" + sumHow + ") don't add up to " + hy.built);
+    https(H.source, "curb latestHow");
+    H.items.forEach(function (h) { bi(h.label, "curb how " + h.key); });
+    if (C.reportNote) { bi(C.reportNote, "curb reportNote"); https(C.reportNoteSource, "curb reportNote"); }
+    C.years.forEach(function (y) { if (y.firstReported != null) https(y.firstReportedSource, "curb " + y.fy + " firstReported"); });
     C.milestones.forEach(function (m, i) { if (!parseDate(m.due)) e.push("milestone " + m.n + ": bad date"); if (i && m.count <= C.milestones[i - 1].count) e.push("milestones must increase"); });
     C.reports.forEach(function (r) { https(r.source, "report " + r.fy); });
     C.requestPromise.forEach(function (r, i) { bi(r.settlement, "request " + i + " settlement"); bi(r.three11, "request " + i + " 311"); });
@@ -129,8 +139,8 @@
   function toCsv(rows) { return rows.map(function (r) { return r.map(csvCell).join(","); }).join("\n") + "\n"; }
 
   function curbCsv(DATA) {
-    var rows = [["fiscal_year", "period", "period_end", "ramps_built_and_deemed_compliant", "ramps_released_for_construction", "source"]];
-    DATA.CURB.years.forEach(function (y) { rows.push([y.fy, y.label.en, y.end, y.built, y.released, y.source]); });
+    var rows = [["fiscal_year", "period", "period_end", "ramps_built_and_deemed_compliant", "ramps_released_for_construction", "first_reported_built", "source"]];
+    DATA.CURB.years.forEach(function (y) { rows.push([y.fy, y.label.en, y.end, y.built, y.released, y.firstReported, y.source]); });
     return toCsv(rows);
   }
   function stationsCsv(DATA) {
@@ -181,7 +191,7 @@
 
   var CORE = {
     parseDate: parseDate, daysBetween: daysBetween, monthsBetween: monthsBetween,
-    curbTotals: curbTotals, milestones: milestones, nextMilestonePace: nextMilestonePace, settlementPace: settlementPace,
+    curbTotals: curbTotals, cumulative: cumulative, milestones: milestones, nextMilestonePace: nextMilestonePace, settlementPace: settlementPace,
     stationStatus: stationStatus, validate: validate,
     csvCell: csvCell, curbCsv: curbCsv, stationsCsv: stationsCsv, pipelineCsv: pipelineCsv,
     pdfLinks: pdfLinks, projectLines: projectLines, linksUnder: linksUnder, diff: diff

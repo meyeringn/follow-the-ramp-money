@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/meyeringn/follow-the-ramp-money/actions/workflows/tests.yml/badge.svg)](https://github.com/meyeringn/follow-the-ramp-money/actions/workflows/tests.yml) [![Accessibility check](https://github.com/meyeringn/follow-the-ramp-money/actions/workflows/accessibility.yml/badge.svg)](https://github.com/meyeringn/follow-the-ramp-money/actions/workflows/accessibility.yml) [![Weekly receipts check](https://github.com/meyeringn/follow-the-ramp-money/actions/workflows/receipts.yml/badge.svg)](https://github.com/meyeringn/follow-the-ramp-money/actions/workflows/receipts.yml) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/meyeringn/follow-the-ramp-money/badge)](https://scorecard.dev/viewer/?uri=github.com/meyeringn/follow-the-ramp-money) [![License](https://img.shields.io/github/license/meyeringn/follow-the-ramp-money)](LICENSE)
 
-[![Share card for Follow the Ramp Money: a paper receipt listing 2,645 of 10,000 curb ramps built and SEPTA station promises, under the headline Promises made. Ramps delivered?](og-image.png)](https://meyeringn.github.io/follow-the-ramp-money/)
+[![Share card for Follow the Ramp Money: a paper receipt listing 4,112 of 10,000 curb ramps built and SEPTA station promises, under the headline Promises made. Ramps delivered?](og-image.png)](https://meyeringn.github.io/follow-the-ramp-money/)
 
 **Promises made. Ramps delivered?** A nonpartisan tracker of Philadelphia's public accessibility promises: the court-ordered 10,000 curb ramps, and every dated completion promise for SEPTA station accessibility projects. What was promised, when, at what cost, and what got done. English and Spanish.
 
@@ -22,11 +22,11 @@ This tracker puts the receipts side by side, with the date each promise was made
 
 **Curb ramps.** Under the 2023 settlement in *Liberty Resources, Inc. v. City of Philadelphia*, the City must install or fix 10,000 curb ramps between May 1, 2023 and April 30, 2038, with 2,000-ramp milestones every three years. The tracker shows:
 
-- Ramps built and deemed compliant each fiscal year, from the City's annual reports (2,645 through June 30, 2025)
+- Ramps built and deemed compliant each fiscal year, from the City's annual reports (4,112 through June 30, 2026, or 41.1%), including any figure the City later revised
 - Each milestone, and the pace needed to hit the next one
 - Ramps approved for construction next to ramps actually built
 - What the settlement requires when you request a ramp, next to what Philly311's help article says
-- Which annual reports are posted, and which aren't yet
+- When each annual report was posted, and when its detailed ramp lists were published
 
 **SEPTA stations.** For each station accessibility project in Philadelphia, every public completion promise in order, the cost at each point, and what happened. Plus the Broad Street Line stations still to come, comparing SEPTA's 2022 targets with the current regional capital plan, and SEPTA's big-picture goals and dollar figures in their own words.
 
@@ -44,7 +44,7 @@ What it finds is saved in [`receipts/`](receipts/), so the git history is a date
 
 Every figure lives in [`js/data.js`](js/data.js) with its source URL. Main sources:
 
-- [Settlement agreement](https://www.phila.gov/media/20221107150546/Settlement-Agreement_Final_Fully_Executed_ACC.pdf) and the City's [annual curb ramp reports](https://www.phila.gov/documents/settlement-agreement-of-class-action-lawsuit/) (FY23, FY24, FY25)
+- [Settlement agreement](https://www.phila.gov/media/20221107150546/Settlement-Agreement_Final_Fully_Executed_ACC.pdf) and the City's [annual curb ramp reports](https://www.phila.gov/documents/settlement-agreement-of-class-action-lawsuit/) (FY23 through FY26)
 - [Philly311 curb ramp help article](https://philly311.my.salesforce-sites.com/Articles/articles/FAQ1/How-do-I-request-a-new-ADA-Curb-Cut-or-report-a-damaged-one-SERVICE-REQUEST)
 - SEPTA groundbreaking and completion announcements, and the [Station Accessibility Program](https://www.septa.org/initiatives/station-accessibility-program) page
 - [DVRPC FY2025 Transportation Improvement Program, project 77183](https://dvrpc.org/tip/pa/map/77183)

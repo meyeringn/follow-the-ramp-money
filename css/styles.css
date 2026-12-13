@@ -93,6 +93,7 @@ main:focus { outline: none; }
 .lines .period { color: var(--muted); font-family: var(--text); font-size: .95rem; }
 .lines .fy { font-weight: 700; }
 .lines tr.total th, .lines tr.total td { border-top: 4px double var(--ink); font-weight: 700; font-size: 1.5rem; padding-top: 10px; }
+.lines .revised { display: block; font-family: var(--text); font-weight: 400; font-size: .8rem; color: var(--muted); }
 .lines a.src { font-family: var(--text); font-weight: 400; font-size: .9rem; display: inline-block; min-width: 24px; min-height: 24px; text-align: center; }
 
 /* Sidewalk waffle: one concrete slab per 100 ramps */
@@ -147,6 +148,7 @@ main:focus { outline: none; }
 .reports { list-style: none; padding: 0; margin: 0 0 12px; }
 .reports li { padding: 8px 0; border-bottom: 1px dashed var(--rule); font-size: 1rem; }
 .reports li.missing { font-weight: 700; }
+.reports li.note { color: var(--muted); }
 .reports .stamp { transform: none; padding: 0 6px; }
 
 /* Stations: receipts held by binder clips */

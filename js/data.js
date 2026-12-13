@@ -14,6 +14,9 @@
     fy24Planned: "https://www.phila.gov/media/20260415142918/ADA-Ramp-Status-Report-FY24-Planned-Curb-Ramp-Inst-2024_Remediated.pdf",
     fy25: "https://www.phila.gov/media/20250929114952/FY25_ADA-CURB-RAMP-REPORT-NARRATIVE.pdf",
     fy23: "https://www.phila.gov/media/20260715105122/FY23-Curb-Ramp-Compiled-Remediated_Final.pdf",
+    fy26: "https://www.phila.gov/media/20261209151006/FY26-law-ADA-curb-ramp-report-narrative-final-2026-09-24.pdf",
+    fy26Built: "https://www.phila.gov/media/20261209151009/FY26-law-accepted-ADA-curb-ramps.pdf",
+    fy25Lists: "https://www.phila.gov/media/20261207153411/2025-curb-ramps-installed-upgraded-paving-dates.pdf",
     curb311: "https://philly311.my.salesforce-sites.com/Articles/articles/FAQ1/How-do-I-request-a-new-ADA-Curb-Cut-or-report-a-damaged-one-SERVICE-REQUEST",
     dra: "https://dralegal.org/case/lri-v-philadelphia/",
     billyPenn2022: "https://billypenn.com/?p=171352",
@@ -54,26 +57,34 @@
     milestoneSource: SRC.settlement,
     /* Ramps built or upgraded and deemed compliant, per the City's annual reports. */
     years: [
-      { fy: "FY23", label: { en: "May 1 to June 30, 2023", es: "Del 1 de mayo al 30 de junio de 2023" }, end: "2023-06-30", built: 104, released: null, source: SRC.fy25 },
+      { fy: "FY23", label: { en: "May 1 to June 30, 2023", es: "Del 1 de mayo al 30 de junio de 2023" }, end: "2023-06-30", built: 104, released: null, source: SRC.fy26 },
       { fy: "FY24", label: { en: "July 2023 to June 2024", es: "De julio de 2023 a junio de 2024" }, end: "2024-06-30", built: 845, released: 1605, source: SRC.fy24Summary },
-      { fy: "FY25", label: { en: "July 2024 to June 2025", es: "De julio de 2024 a junio de 2025" }, end: "2025-06-30", built: 1696, released: 3332, source: SRC.fy25 }
+      { fy: "FY25", label: { en: "July 2024 to June 2025", es: "De julio de 2024 a junio de 2025" }, end: "2025-06-30", built: 1701, released: 3332, source: SRC.fy26, firstReported: 1696, firstReportedSource: SRC.fy25 },
+      { fy: "FY26", label: { en: "July 2025 to June 2026", es: "De julio de 2025 a junio de 2026" }, end: "2026-06-30", built: 1462, released: 4408, source: SRC.fy26 }
     ],
-    reportedCumulative: 2645,
-    reportedCumulativeSource: SRC.fy25,
-    fy25How: [
-      { key: "workOrders", count: 537, label: { en: "Work orders by utilities and developers", es: "Órdenes de trabajo de empresas de servicios y constructoras" } },
-      { key: "capital", count: 648, label: { en: "City capital projects", es: "Proyectos de capital de la Ciudad" } },
-      { key: "federal", count: 511, label: { en: "Federally funded projects", es: "Proyectos con fondos federales" } }
-    ],
+    reportedCumulative: 4112,
+    reportedCumulativeSource: SRC.fy26,
+    /* How the most recent year's ramps were delivered, in the City's own categories. */
+    latestHow: {
+      fy: "FY26",
+      source: SRC.fy26,
+      items: [
+        { key: "workOrders", count: 373, label: { en: "Utility and developer work orders", es: "Órdenes de trabajo de empresas de servicios y constructoras" } },
+        { key: "cityRamp", count: 960, label: { en: "City ADA curb ramp projects", es: "Proyectos de rampas ADA de la Ciudad" } },
+        { key: "otherCapital", count: 129, label: { en: "Other capital projects", es: "Otros proyectos de capital" } }
+      ]
+    },
     reports: [
       { fy: "FY23", posted: null, status: "posted", source: SRC.fy23 },
       { fy: "FY24", posted: null, status: "posted", source: SRC.fy24Summary },
-      { fy: "FY25", posted: "2025-09-29", status: "posted", source: SRC.settlementPage },
-      { fy: "FY26", posted: null, status: "missing", source: SRC.settlementPage }
+      { fy: "FY25", posted: "2025-09-29", status: "posted", source: SRC.fy25 },
+      { fy: "FY26", posted: "2026-12-09", status: "posted", source: SRC.fy26 }
     ],
-    reportsChecked: "2026-12-07",
-    underlyingData: { en: "The FY25 report says its detailed lists and inspection forms are available on request rather than posted.", es: "El informe del año fiscal 2025 dice que sus listas detalladas y formularios de inspección están disponibles a pedido, no publicados." },
-    underlyingSource: SRC.fy25,
+    reportsChecked: VERIFIED,
+    reportNote: { en: "The FY26 report's file name is dated September 24, 2026. The City's settlement page lists it as released December 9, 2026.", es: "El nombre del archivo del informe FY26 tiene fecha del 24 de septiembre de 2026. La página del acuerdo de la Ciudad lo indica como publicado el 9 de diciembre de 2026." },
+    reportNoteSource: SRC.settlementPage,
+    underlyingData: { en: "The FY25 report said its detailed lists were available on request. The City posted the FY25 lists on December 7, 2026, and the FY26 lists with the FY26 report.", es: "El informe FY25 decía que sus listas detalladas estaban disponibles a pedido. La Ciudad publicó las listas de FY25 el 7 de diciembre de 2026, y las de FY26 junto con el informe FY26." },
+    underlyingSource: SRC.fy25Lists,
     requestPromise: [
       {
         settlement: { en: "Look into each request within 30 days, using best efforts.", es: "Investigar cada solicitud en 30 días, haciendo su mejor esfuerzo." },

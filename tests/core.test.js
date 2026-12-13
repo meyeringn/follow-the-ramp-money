@@ -9,24 +9,25 @@ test("data passes every rule (sources, both languages, totals add up)", () => {
   assert.deepEqual(C.validate(DATA), []);
 });
 
-test("curb ramp totals match the City's FY25 report", () => {
+test("curb ramp totals match the City's FY26 report", () => {
   const t = C.curbTotals(DATA.CURB);
-  assert.equal(t.built, 2645);
-  assert.equal(t.pct, 26.5);
-  assert.equal(t.asOf, "2025-06-30");
+  assert.equal(t.built, 4112);
+  assert.equal(t.pct, 41.1);
+  assert.equal(t.asOf, "2026-06-30");
+  assert.deepEqual(C.cumulative(DATA.CURB).map(c => c.total), [104, 949, 2650, 4112]);
 });
 
-test("milestone 1 shows as met; later ones as ahead", () => {
+test("milestones 1 and 2 met early, by the year they were reached; later ones ahead", () => {
   const m = C.milestones(DATA.CURB);
-  assert.equal(m[0].status, "met");
-  assert.equal(m[1].status, "ahead");
-  assert.equal(m[1].remaining, 1355);
+  assert.equal(m[0].status, "met"); assert.equal(m[0].metBy, "2025-06-30"); assert.equal(m[0].metTotal, 2650);
+  assert.equal(m[1].status, "met"); assert.equal(m[1].metBy, "2026-06-30");
+  assert.equal(m[2].status, "ahead"); assert.equal(m[2].remaining, 1888);
 });
 
 test("pace to the next milestone and for the whole settlement", () => {
   const p = C.nextMilestonePace(DATA.CURB);
-  assert.equal(p.milestone, 2);
-  assert.equal(p.remaining, 1355);
+  assert.equal(p.milestone, 3);
+  assert.equal(p.remaining, 1888);
   assert.ok(p.perYearNeeded > 300 && p.perYearNeeded < 400, String(p.perYearNeeded));
   assert.equal(p.onPace, true);
   assert.equal(C.settlementPace(DATA.CURB), 667);
