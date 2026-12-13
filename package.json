@@ -1,0 +1,13 @@
+{
+  "name": "follow-the-ramp-money",
+  "version": "1.0.0",
+  "description": "Follow the Ramp Money: what Philadelphia and SEPTA promised for curb ramps and accessible stations, when, at what cost, and what got delivered.",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build:csv": "node scripts/build-csv.js",
+    "check:sources": "node scripts/check-sources.js",
+    "start": "python3 -m http.server 8080"
+  },
+  "license": "MIT"
+}

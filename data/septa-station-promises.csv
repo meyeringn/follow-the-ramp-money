@@ -1,0 +1,13 @@
+station,line,record,date_said,promise_or_event,promised_by,cost_millions_usd,who,source
+15th St,L,promise,2015-03-25,Station complex done by winter 2020,2021-03-19,,"SEPTA, via Progressive Railroading",https://www.progressiverailroading.com/passenger_rail/news.aspx?id=43945
+15th St,L,delivered,2019-10-21,Completed,,28,Completion report,https://www.phillymag.com/?p=3615793
+Susquehanna-Dauphin,B,promise,2022-09-12,By 2023,2023-12-31,24,"SEPTA schedule, as reported by Billy Penn",https://billypenn.com/?p=171352
+Susquehanna-Dauphin,B,delivered,2023-08-21,Completed,,24,Completion report,https://www.septa.org/news/susquehannadauphin/
+Tasker-Morris,B,promise,2022-09-12,By 2023,2023-12-31,19,"SEPTA schedule, as reported by Billy Penn",https://billypenn.com/?p=171352
+Tasker-Morris,B,promise,2022-09-15,Early 2024,2024-04-30,19,SEPTA groundbreaking announcement,https://www.septa.org/news/taskermorrisgroundbreaking
+Tasker-Morris,B,promise,2023-08-21,2024,2024-12-31,,SEPTA,https://www.septa.org/news/susquehannadauphin/
+Tasker-Morris,B,delivered,2025-10-24,Completed,,19,Completion report,https://www.septa.org/news/ada-improvements-tasker-morris-station/
+Erie,B,promise,2022-09-12,By 2025,2025-12-31,23,"SEPTA schedule, as reported by Billy Penn",https://billypenn.com/?p=171352
+Erie,B,promise,2024-06-17,Summer 2026,2026-09-22,38,SEPTA groundbreaking announcement,https://www.septa.org/news/septa-breaks-ground-on-new-accessibility-project-at-erie-station/
+11th St,L,promise,2025-01-01,Funded through FY2028,2028-06-30,23.81,DVRPC Transportation Improvement Program,https://dvrpc.org/tip/pa/map/77183
+11th St,L,promise,2026-08-27,"Station closed until August 30, 2027",2027-08-30,44,SEPTA groundbreaking announcement,https://www.septa.org/news/accessibility-project-11th-st-station/

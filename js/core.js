@@ -1,0 +1,191 @@
+/* Follow the Ramp Money — pure logic, no DOM. Browser: window.FRM_CORE. Node: require("./core.js"). */
+(function (root) {
+  "use strict";
+  var DAY = 86400000;
+
+  function parseDate(s) {
+    if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+    var p = s.split("-").map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2], 12));
+    return (d.getUTCFullYear() === p[0] && d.getUTCMonth() === p[1] - 1 && d.getUTCDate() === p[2]) ? d : null;
+  }
+  function daysBetween(a, b) { var x = parseDate(a), y = parseDate(b); return x && y ? Math.round((y - x) / DAY) : null; }
+  /* Whole months from a to b (negative if b is earlier), counting a partial month as a month. */
+  function monthsBetween(a, b) {
+    var x = parseDate(a), y = parseDate(b);
+    if (!x || !y) return null;
+    var m = (y.getUTCFullYear() - x.getUTCFullYear()) * 12 + (y.getUTCMonth() - x.getUTCMonth());
+    if (m >= 0 && y.getUTCDate() > x.getUTCDate()) m += 1;
+    if (m < 0 && y.getUTCDate() < x.getUTCDate()) m -= 1;
+    return m;
+  }
+
+  /* ---------- Curb ramps ---------- */
+  function curbTotals(CURB) {
+    var built = 0, asOf = null;
+    CURB.years.forEach(function (y) { built += y.built; asOf = y.end; });
+    return { built: built, asOf: asOf, pct: Math.round((built / CURB.goal) * 1000) / 10, matchesReport: built === CURB.reportedCumulative };
+  }
+
+  function milestones(CURB) {
+    var t = curbTotals(CURB);
+    return CURB.milestones.map(function (m) {
+      var status;
+      if (t.built >= m.count && daysBetween(t.asOf, m.due) >= 0) status = "met";
+      else if (daysBetween(t.asOf, m.due) < 0 && t.built < m.count) status = "unknown";
+      else status = "ahead";
+      return { n: m.n, count: m.count, due: m.due, status: status, remaining: Math.max(0, m.count - t.built) };
+    });
+  }
+
+  /* What it takes to reach the next milestone, compared with the most recent full year. */
+  function nextMilestonePace(CURB) {
+    var t = curbTotals(CURB);
+    var next = null;
+    for (var i = 0; i < CURB.milestones.length; i++) if (CURB.milestones[i].count > t.built) { next = CURB.milestones[i]; break; }
+    if (!next) return null;
+    var years = daysBetween(t.asOf, next.due) / 365.25;
+    var last = CURB.years[CURB.years.length - 1];
+    var needed = Math.ceil((next.count - t.built) / years);
+    return { milestone: next.n, count: next.count, due: next.due, remaining: next.count - t.built, perYearNeeded: needed, lastYear: last.fy, lastYearBuilt: last.built, onPace: last.built >= needed };
+  }
+
+  /* Average built per year that the whole settlement needs: 10,000 over 15 years. */
+  function settlementPace(CURB) {
+    var years = daysBetween(CURB.periodStart, CURB.periodEnd) / 365.25;
+    return Math.round(CURB.goal / years);
+  }
+
+  /* ---------- SEPTA stations ---------- */
+  function stationStatus(st, today) {
+    var first = st.promises[0], latest = st.promises[st.promises.length - 1];
+    var firstCost = null, latestCost = null;
+    st.promises.forEach(function (p) { if (p.cost != null) { if (firstCost == null) firstCost = p.cost; latestCost = p.cost; } });
+    if (st.deliveredCost != null) latestCost = st.deliveredCost;
+    if (st.latestCost != null) latestCost = st.latestCost;
+    var out = {
+      id: st.id, firstPromise: first, latestPromise: latest,
+      firstCost: firstCost, latestCost: latestCost,
+      costChangePct: (firstCost && latestCost) ? Math.round(((latestCost - firstCost) / firstCost) * 100) : null,
+      promiseCount: st.promises.length
+    };
+    if (st.delivered) {
+      out.status = "delivered";
+      out.monthsVsFirst = monthsBetween(first.by, st.delivered);
+      out.onTime = out.monthsVsFirst <= 0;
+      out.early = out.monthsVsFirst <= -12;
+    } else if (parseDate(today) && daysBetween(latest.by, today) > 0) {
+      out.status = "past";
+      out.monthsPast = monthsBetween(latest.by, today);
+    } else {
+      out.status = st.status || "planned";
+    }
+    return out;
+  }
+
+  /* ---------- Data rules ---------- */
+  function validate(DATA) {
+    var e = [];
+    function bi(o, w) { if (!o || !o.en || !o.es) e.push(w + ": needs English and Spanish"); else if (/—/.test(o.en + o.es)) e.push(w + ": no em dashes"); }
+    function https(u, w) { if (!/^https:\/\//.test(u || "")) e.push(w + ": needs an https source"); }
+    var C = DATA.CURB;
+    if (!curbTotals(C).matchesReport) e.push("curb: yearly totals don't add up to the reported cumulative " + C.reportedCumulative);
+    C.years.forEach(function (y) { https(y.source, "curb " + y.fy); bi(y.label, "curb " + y.fy + " label"); if (!parseDate(y.end)) e.push("curb " + y.fy + ": bad end date"); });
+    var sumHow = C.fy25How.reduce(function (a, b) { return a + b.count; }, 0);
+    var fy25 = C.years.filter(function (y) { return y.fy === "FY25"; })[0];
+    if (fy25 && sumHow !== fy25.built) e.push("curb: FY25 delivery methods (" + sumHow + ") don't add up to " + fy25.built);
+    C.fy25How.forEach(function (h) { bi(h.label, "curb how " + h.key); });
+    C.milestones.forEach(function (m, i) { if (!parseDate(m.due)) e.push("milestone " + m.n + ": bad date"); if (i && m.count <= C.milestones[i - 1].count) e.push("milestones must increase"); });
+    C.reports.forEach(function (r) { https(r.source, "report " + r.fy); });
+    C.requestPromise.forEach(function (r, i) { bi(r.settlement, "request " + i + " settlement"); bi(r.three11, "request " + i + " 311"); });
+    bi(C.underlyingData, "curb underlyingData");
+    DATA.STATIONS.forEach(function (s) {
+      if (!s.promises || !s.promises.length) e.push(s.id + ": needs a promise");
+      (s.promises || []).forEach(function (p, i) {
+        var w = s.id + " promise " + (i + 1);
+        if (!parseDate(p.said) || !parseDate(p.by)) e.push(w + ": bad dates"); bi(p.text, w + " text"); https(p.source, w); if (!p.who) e.push(w + ": who said it?");
+        if (p.saidLabel) bi(p.saidLabel, w + " saidLabel");
+        if (i && parseDate(p.said) && daysBetween(s.promises[i - 1].said, p.said) < 0) e.push(w + ": promises must be in date order");
+      });
+      if (s.delivered) { if (!parseDate(s.delivered)) e.push(s.id + ": bad delivered date"); https(s.deliveredSource, s.id + " delivered"); }
+      if (s.notes) bi(s.notes, s.id + " notes");
+      if (s.latestCost != null) https(s.latestCostSource, s.id + " latest cost");
+    });
+    DATA.PIPELINE.forEach(function (p) { if (!(p.then.cost > 0) || !(p.now.cost > 0) || !p.then.year) e.push("pipeline " + p.name + ": incomplete"); });
+    https(DATA.PIPELINE_SOURCES.then, "pipeline then"); https(DATA.PIPELINE_SOURCES.now, "pipeline now");
+    DATA.CLAIMS.forEach(function (c, i) {
+      bi(c.topic, "claim " + i);
+      c.items.forEach(function (x, j) { bi(x.quote, "claim " + i + "." + j); https(x.source, "claim " + i + "." + j); if (!parseDate(x.said)) e.push("claim " + i + "." + j + ": bad date"); });
+    });
+    return e;
+  }
+
+  /* ---------- CSV (published in data/) ---------- */
+  function csvCell(v) {
+    if (v == null) return "";
+    var s = String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCsv(rows) { return rows.map(function (r) { return r.map(csvCell).join(","); }).join("\n") + "\n"; }
+
+  function curbCsv(DATA) {
+    var rows = [["fiscal_year", "period", "period_end", "ramps_built_and_deemed_compliant", "ramps_released_for_construction", "source"]];
+    DATA.CURB.years.forEach(function (y) { rows.push([y.fy, y.label.en, y.end, y.built, y.released, y.source]); });
+    return toCsv(rows);
+  }
+  function stationsCsv(DATA) {
+    var rows = [["station", "line", "record", "date_said", "promise_or_event", "promised_by", "cost_millions_usd", "who", "source"]];
+    DATA.STATIONS.forEach(function (s) {
+      s.promises.forEach(function (p) { rows.push([s.name, s.line, "promise", p.said, p.text.en, p.by, p.cost, p.who, p.source]); });
+      if (s.delivered) rows.push([s.name, s.line, "delivered", s.delivered, "Completed", "", s.deliveredCost, "Completion report", s.deliveredSource]);
+    });
+    return toCsv(rows);
+  }
+  function pipelineCsv(DATA) {
+    var rows = [["station", "line", "target_year_2022", "cost_2022_millions_usd", "current_plan_years", "current_plan_cost_millions_usd", "source_2022", "source_current"]];
+    DATA.PIPELINE.forEach(function (p) { rows.push([p.name, p.line, p.then.year, p.then.cost, p.now.span, p.now.cost, DATA.PIPELINE_SOURCES.then, DATA.PIPELINE_SOURCES.now]); });
+    return toCsv(rows);
+  }
+
+  /* ---------- Source watcher helpers (used by scripts/check-sources.js) ---------- */
+  function absolute(href, base) { try { return new URL(href, base).href; } catch (e) { return null; } }
+  /* Every PDF link on a page, sorted and de-duplicated. A new report shows up as a new link. */
+  function pdfLinks(html, base) {
+    var out = {}, re = /href\s*=\s*["']([^"']+\.pdf)(?:[?#][^"']*)?["']/gi, m;
+    while ((m = re.exec(html))) { var u = absolute(m[1], base); if (u) out[u] = true; }
+    return Object.keys(out).sort();
+  }
+  /* Lines of visible text that mention a station, a dollar amount and a fiscal year. */
+  function projectLines(html) {
+    var text = String(html).replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<(br|\/p|\/li|\/div|\/tr|\/h\d)[^>]*>/gi, "\n").replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#8211;|&ndash;/g, "-").replace(/&#8217;|&rsquo;/g, "'");
+    var lines = text.split("\n").map(function (l) { return l.replace(/\s+/g, " ").trim(); });
+    return lines.filter(function (l) { return /Station/.test(l) && /\$\s?\d/.test(l) && /FY\s?\d{4}/.test(l); });
+  }
+  /* Links under a path, such as SEPTA's station accessibility program pages. */
+  function linksUnder(html, base, prefix) {
+    var out = {}, re = /href\s*=\s*["']([^"']+)["']/gi, m;
+    while ((m = re.exec(html))) {
+      var u = absolute(m[1], base);
+      if (u && u.indexOf(prefix) === 0) out[u.replace(/[#?].*$/, "").replace(/\/$/, "")] = true;
+    }
+    return Object.keys(out).sort();
+  }
+  function diff(before, after) {
+    var b = {}, a = {};
+    (before || []).forEach(function (x) { b[x] = true; });
+    (after || []).forEach(function (x) { a[x] = true; });
+    return { added: (after || []).filter(function (x) { return !b[x]; }), removed: (before || []).filter(function (x) { return !a[x]; }) };
+  }
+
+  var CORE = {
+    parseDate: parseDate, daysBetween: daysBetween, monthsBetween: monthsBetween,
+    curbTotals: curbTotals, milestones: milestones, nextMilestonePace: nextMilestonePace, settlementPace: settlementPace,
+    stationStatus: stationStatus, validate: validate,
+    csvCell: csvCell, curbCsv: curbCsv, stationsCsv: stationsCsv, pipelineCsv: pipelineCsv,
+    pdfLinks: pdfLinks, projectLines: projectLines, linksUnder: linksUnder, diff: diff
+  };
+  root.FRM_CORE = CORE;
+  if (typeof module !== "undefined" && module.exports) module.exports = CORE;
+})(typeof globalThis !== "undefined" ? globalThis : this);
