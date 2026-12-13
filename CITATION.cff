@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use Follow the Ramp Money or its data, please cite it as below. The data is CC BY 4.0 and the code is MIT."
+title: "Follow the Ramp Money: Philadelphia Curb Ramp and SEPTA Station Accessibility Promises"
+abstract: "A nonpartisan tracker of public accessibility commitments in Philadelphia: progress on the court-ordered 10,000 curb ramps under Liberty Resources, Inc. v. City of Philadelphia, and every dated completion promise and cost for SEPTA station accessibility projects, with sources and a weekly check for changes."
+authors:
+  - family-names: Meyering
+    given-names: Nico
+type: dataset
+license:
+  - CC-BY-4.0
+  - MIT
+version: 1.0.0
+date-released: "2026-12-13"
+url: "https://meyeringn.github.io/follow-the-ramp-money/"
+repository-code: "https://github.com/meyeringn/follow-the-ramp-money"
+keywords:
+  - disability rights
+  - curb ramps
+  - ADA
+  - transit accessibility
+  - SEPTA
+  - government accountability
+  - Philadelphia
