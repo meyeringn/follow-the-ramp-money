@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://meyeringn.goatcounter.com; connect-src 'self' https://meyeringn.goatcounter.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<title>Follow the Ramp Money: Philadelphia's accessibility promises, with receipts</title>
+<meta name="description" content="What Philadelphia and SEPTA promised for curb ramps and accessible stations, when they promised it, what it cost, and what got delivered. Every number is sourced.">
+<meta name="theme-color" content="#17191d">
+<meta property="og:title" content="Follow the Ramp Money">
+<meta property="og:description" content="Promises made. Ramps delivered? Philadelphia's curb ramp settlement and SEPTA's station promises, with receipts.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://meyeringn.github.io/follow-the-ramp-money/">
+<meta property="og:image" content="https://meyeringn.github.io/follow-the-ramp-money/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Share card for Follow the Ramp Money: a paper receipt listing 2,645 of 10,000 curb ramps built and SEPTA station promises, under the headline Promises made. Ramps delivered?">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2317191d'/%3E%3Cpath d='M12 46h40M12 46l26-16h14v16' fill='none' stroke='%23e0a800' stroke-width='6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500;700&family=IBM+Plex+Sans+Condensed:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to main content</a>
+<header class="top">
+  <div class="wrap top__inner">
+    <a class="brand" href="./" aria-label="Follow the Ramp Money, home">
+      <svg class="brand__mark" aria-hidden="true" viewBox="0 0 64 64" width="40" height="40"><rect width="64" height="64" rx="10" fill="#e0a800"/><path d="M12 46h40M12 46l26-16h14v16" fill="none" stroke="#17191d" stroke-width="6" stroke-linejoin="round"/></svg>
+      <span class="brand__name">Follow the Ramp Money</span>
+    </a>
+    <button type="button" class="lang" id="langBtn" lang="es">Español</button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="hero wrap" aria-labelledby="h1">
+    <div class="hero__text">
+      <p class="kicker" data-i18n="kicker">An accessibility audit of public promises in Philadelphia</p>
+      <h1 id="h1" data-i18n="h1">Promises made. Ramps delivered?</h1>
+      <p class="lede" data-i18n="lede">Philadelphia and SEPTA have made public promises about curb ramps and accessible subway stations. This tracker keeps the receipts: what was promised, when, what it was supposed to cost, and what actually got done.</p>
+      <nav aria-label="On this page" class="jump">
+        <a href="#curb" data-i18n="navCurb">Curb ramps</a>
+        <a href="#stations" data-i18n="navStations">SEPTA stations</a>
+        <a href="#claims" data-i18n="navClaims">Big promises</a>
+        <a href="#act" data-i18n="navAct">What you can do</a>
+      </nav>
+    </div>
+    <div class="printer">
+      <div class="printer__body" aria-hidden="true"><span class="printer__led"></span><span class="printer__slot"></span></div>
+      <div class="receipt receipt--hero" id="heroReceipt"></div>
+    </div>
+  </section>
+
+  <section id="curb" class="band" aria-labelledby="curbTitle">
+    <div class="wrap">
+      <h2 id="curbTitle" data-i18n="curbTitle">Curb ramps: the court-ordered 10,000</h2>
+      <p class="sub" id="curbSub"></p>
+      <div class="receipt receipt--wide" id="curbReceipt"></div>
+      <div class="grid2">
+        <div class="panel">
+          <h3 data-i18n="releasedTitle">Approved to build vs. actually built</h3>
+          <p class="help" data-i18n="releasedHelp">Each year the Streets Department approves designs for ramps ("released for construction"). Not every approved ramp gets built that year, and the two counts aren't the same ramps.</p>
+          <div id="releasedChart"></div>
+        </div>
+        <div class="panel">
+          <h3 data-i18n="howTitle">Who built the FY25 ramps</h3>
+          <div id="howList"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 id="requestTitle" data-i18n="requestTitle">When you ask for a ramp: the settlement vs. 311</h3>
+        <p class="help" data-i18n="requestHelp">The settlement sets timelines for requests. Philly311's public help article describes something looser. Both are quoted from their own pages.</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="requestTitle">
+          <table class="compare" id="requestTable">
+            <caption class="visually-hidden" data-i18n="requestCaption">What the settlement requires, next to what Philly311's help article says</caption>
+            <thead><tr><th scope="col" data-i18n="colSettlement">What the settlement says</th><th scope="col" data-i18n="col311">What Philly311's help article says</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="srcline" id="requestSources"></p>
+      </div>
+      <div class="panel">
+        <h3 data-i18n="paperTitle">The paper trail</h3>
+        <ul class="reports" id="reports"></ul>
+        <p class="help" id="underlying"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="stations" class="band band--alt" aria-labelledby="stTitle">
+    <div class="wrap">
+      <h2 id="stTitle" data-i18n="stTitle">SEPTA stations: every promise, dated</h2>
+      <p class="sub" data-i18n="stSub">For each station project in Philadelphia, here's each public completion promise in order, the cost at the time, and what happened.</p>
+      <div class="filters" role="group" aria-labelledby="filterLabel">
+        <span id="filterLabel" class="filters__label" data-i18n="filterLabel">Show:</span>
+        <button type="button" class="chip" data-filter="all" aria-pressed="true" data-i18n="fAll">All</button>
+        <button type="button" class="chip" data-filter="delivered" aria-pressed="false" data-i18n="fDelivered">Delivered</button>
+        <button type="button" class="chip" data-filter="open" aria-pressed="false" data-i18n="fOpen">Not done yet</button>
+      </div>
+      <div id="filterMsg" class="visually-hidden" role="status"></div>
+      <div class="receipts" id="stationList"></div>
+
+      <div class="panel">
+        <h3 id="pipeTitle" data-i18n="pipeTitle">Still to come on the Broad Street Line</h3>
+        <p class="help" id="pipeHelp"></p>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="pipeTitle">
+          <table class="compare" id="pipeTable">
+            <caption class="visually-hidden" data-i18n="pipeCaption">Broad Street Line stations: the 2022 target year and cost next to the current regional plan</caption>
+            <thead><tr>
+              <th scope="col" data-i18n="pStation">Station</th>
+              <th scope="col" data-i18n="pThen">2022 target</th>
+              <th scope="col" data-i18n="pNow">Current plan</th>
+              <th scope="col" data-i18n="pChange">Cost change</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="claims" class="band" aria-labelledby="claimsTitle">
+    <div class="wrap">
+      <h2 id="claimsTitle" data-i18n="claimsTitle">The big promises, side by side</h2>
+      <p class="sub" data-i18n="claimsSub">Goals and dollar figures change. They may measure slightly different things, so we show each one in its own words, with its date.</p>
+      <div class="grid2" id="claimsList"></div>
+      <p class="fact" id="factStations"></p>
+    </div>
+  </section>
+
+  <section id="act" class="band band--dark" aria-labelledby="actTitle">
+    <div class="wrap">
+      <h2 id="actTitle" data-i18n="actTitle">Built isn't the same as working. Here's what you can do.</h2>
+      <ul class="acts">
+        <li><a id="actRequest" href="#" data-i18n="actRequest">Request a curb ramp, step by step</a> <span data-i18n="actRequestNote">(Who Fixes This?)</span></li>
+        <li><a id="actElevator" href="#" data-i18n="actElevator">See which SEPTA elevators are out right now</a> <span data-i18n="actElevatorNote">(Elevator Watch)</span></li>
+        <li><span id="actHearings"></span></li>
+        <li><span data-i18n="actData">Download the data:</span> <a href="data/curb-ramps-by-year.csv" download data-i18n="dl1">curb ramps by year</a>, <a href="data/septa-station-promises.csv" download data-i18n="dl2">station promises</a>, <a href="data/septa-station-pipeline.csv" download data-i18n="dl3">stations still to come</a> <span data-i18n="dlNote">(CSV, CC BY 4.0)</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><strong data-i18n="verifiedLabel">Data last verified:</strong> <span id="verified"></span>. <span data-i18n="footWatch">A weekly check watches the City's settlement page, SEPTA's station program and the regional capital plan, and flags changes for a person to review.</span></p>
+    <p data-i18n="footLegal">This is an independent, nonpartisan community tool. It isn't affiliated with the City, SEPTA or any party to the settlement, and it isn't legal advice.</p>
+    <p><a href="https://github.com/meyeringn/follow-the-ramp-money/issues/new?template=data-error.yml" data-i18n="footReport">Report a wrong number or date</a> · <a href="https://github.com/meyeringn/follow-the-ramp-money/issues/new?template=access-barrier.yml" data-i18n="footBarrier">Report an access barrier</a> · <a href="https://github.com/meyeringn/follow-the-ramp-money" data-i18n="footCode">Source code and history</a></p>
+    <p data-i18n="footCount">Page visits are counted anonymously with GoatCounter. No cookies.</p>
+    <p data-i18n="footBy">Built by Nico Meyering, a Disabled transit rider in Philadelphia.</p>
+  </div>
+</footer>
+<script src="js/data.js"></script>
+<script src="js/core.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+<script src="js/gc.js"></script>
+<script data-goatcounter="https://meyeringn.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
